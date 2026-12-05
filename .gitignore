@@ -1,0 +1,19 @@
+# окружение и кэши
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# данные и веса моделей
+data/
+*.pt
+*.pth
+*.ckpt
+*.npz
+
+# macOS
+.DS_Store
+
+# локальные настройки Claude
+.claude/settings.local.json

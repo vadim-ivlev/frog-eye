@@ -4,7 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Состояние проекта
 
-Репозиторий на стадии замысла: исходного кода на Python, зависимостей и системы сборки пока нет. Команд для сборки, линтинга и запуска тестов пока не существует. Когда они появятся, добавьте их сюда.
+Репозиторий на ранней стадии: окружение настроено (задача 001), исходного кода и тестов пока нет. Линтера нет.
+
+## Команды
+
+- Создать окружение с нуля: `sh/setup-env.sh` (Python 3.14, `venv` в `.venv/`, зависимости из `requirements.txt`).
+- Запустить все тесты: `.venv/bin/python -m pytest`
+- Запустить один тест: `.venv/bin/python -m pytest tests/test_x.py::test_name`
+- Код из `src/` импортируется напрямую (`pythonpath = src` в `pytest.ini`).
+- `requirements.txt` — прямые зависимости, `requirements.lock.txt` — полный `pip freeze`. При смене зависимостей обновляйте оба файла.
 
 ## Цель проекта (из README.md)
 
