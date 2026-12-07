@@ -13,7 +13,7 @@
 ## Что сделать
 
 - Выбрать менеджер окружения и версию Python (оформить как ADR).
-- Создать файл зависимостей с точными версиями (NumPy, scikit-learn, PyTorch или Keras, OpenCV, Matplotlib, pytest).
+- Создать файл зависимостей с точными версиями (NumPy, scikit-learn, PyTorch или Keras, Matplotlib, pytest).
 - Добавить `.gitignore` (данные, веса, виртуальное окружение, кэши).
 - Записать команды установки и запуска тестов в `CLAUDE.md`.
 

@@ -13,7 +13,7 @@
 - Python 3.14. Версия 3.15 тоже подошла при проверке, но 3.14 более зрелая.
 - Фреймворк для нейросетей: PyTorch. TensorFlow/Keras не ставим.
 - `requirements.txt` содержит прямые зависимости с точными версиями. `requirements.lock.txt` — полный `pip freeze` для точного воспроизведения.
-- Вместо `opencv-python` используется `opencv-python-headless`: GUI не нужен.
+
 
 ## Альтернативы
 

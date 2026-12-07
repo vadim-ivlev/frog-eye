@@ -23,7 +23,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 3. Написать обратную функцию, которая восстанавливает исходный порядок клеток.
 4. Применить перестановку к изображениям MNIST и оценить, как она влияет на точность разных алгоритмов.
 
-Планируемый стек: Python, NumPy, scikit-learn, TensorFlow/Keras, PyTorch, OpenCV, Matplotlib.
+Планируемый стек: Python, NumPy, scikit-learn, TensorFlow/Keras, PyTorch, Matplotlib.
 
 ## Организация работы: спецификация → задачи → код
 

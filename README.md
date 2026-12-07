@@ -36,6 +36,61 @@
 - scikit-learn
 - TensorFlow / Keras
 - PyTorch
-- OpenCV
 - Matplotlib
+
+## Виртуальное окружение
+
+```
+sh/setup-env.sh
+```
+
+Для создания виртуального окружения используйте следующую команду:
+
+```bash
+python3.14 -m venv .venv
+```
+
+Для удаления виртуального окружения используйте следующую команду:
+
+```bash
+rm -rf .venv
+```
+
+## Смена виртуального окружения
+
+Для смены виртуального окружения используйте следующие команды:
+
+```bash
+# Активация виртуального окружения
+source .venv/bin/activate
+
+# Деактивация виртуального окружения
+deactivate
+```
+
+Fish
+
+```bash
+# Активация виртуального окружения в Fish
+source .venv/bin/activate.fish
+
+# Деактивация виртуального окружения
+deactivate
+```
+
+## Установка зависимостей
+
+```bash
+pip install --upgrade pip
+
+pip install -r requirements.txt
+```
+
+Для заморозки текущих зависимостей используйте следующую команду:
+
+```bash
+pip freeze > requirements.lock.txt
+```
+
+
 
