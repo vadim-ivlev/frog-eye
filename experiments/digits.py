@@ -6,12 +6,15 @@
 import sys
 import os
 
+# Добавляем каталог src в путь поиска модулей
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
+
 # Бэкенд Keras нужно задать до импорта keras
 os.environ["KERAS_BACKEND"] = "torch"
 import keras
 
-# Добавляем каталог src в путь поиска модулей
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
+# from keras_setup import import_keras
+# keras = import_keras()
 
 from plotting import display_image, display_image_grid
 
