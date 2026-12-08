@@ -4,6 +4,8 @@
 
 ## 2026-12-08
 
+- ADR 0004: публичные функции в `src/` аннотируются типами, сигнатуры записываются в spec. Аннотирован `src/permutation.py`, сигнатуры добавлены в `docs/spec/02-permutation.md`, правило — в `CLAUDE.md`. `keras_setup.py` и `plotting.py` аннотировать при следующем изменении.
+- Задача 002 выполнена: `src/permutation.py` (`permute`, `unpermute`, `make_permutation`), тесты `tests/test_permutation.py`. ADR 0003: `perm` — перестановка в смысле gather (`out_cell[i] = in_cell[perm[i]]`), клетки нумеруются построчно. Spec `02-permutation.md` дополнен, открытый вопрос закрыт.
 - ADR 0002: настройка бэкенда Keras вынесена в `src/keras_setup.py` (`import_keras()`). Графические функции `display_image` и `display_image_grid` вынесены в `src/plotting.py`.
 
 ## 2026-12-06

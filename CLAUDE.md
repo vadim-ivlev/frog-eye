@@ -37,6 +37,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `src/`, `tests/`, `experiments/` — производные артефакты. `src/` можно перегенерировать из spec и tasks.
 
 Правила:
+- Публичные функции в `src/` аннотируются типами, сигнатуры с типами записываются в контракт spec (ADR 0004). Массивы: `npt.ArrayLike` на входе, `np.ndarray`/`npt.NDArray[...]` на выходе. Статическая проверка типов пока не подключена.
 - Тесты закрепляют контракт из spec (например, `unpermute(permute(x, p), p) == x`).
 - Все эксперименты детерминированы: фиксируйте seed, версии библиотек и конфиг в `experiments/`.
 - Тяжёлые данные и веса не коммитьте.
