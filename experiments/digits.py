@@ -1,30 +1,45 @@
 # -*- coding: utf-8 -*-
 """
-Просмотр примеров из набора MNIST: одна картинка и сетка из первых 10 изображений.
+Наглядная проверка перестановки клеток на MNIST.
+
+Берёт первые 5 изображений обучающего набора, переставляет их клетки
+одной и той же перестановкой и показывает сетку 5 × 2:
+слева исходные изображения, справа переставленные.
 """
 
-import sys
 import os
+import sys
+
+import numpy as np
 
 # Добавляем каталог src в путь поиска модулей
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
-# Бэкенд Keras нужно задать до импорта keras
-os.environ["KERAS_BACKEND"] = "torch"
-import keras
+from keras_setup import import_keras  # noqa: E402
+from permutation import make_permutation, permute  # noqa: E402
+from plotting import display_image_grid  # noqa: E402
 
-# from keras_setup import import_keras
-# keras = import_keras()
+keras = import_keras()
 
-from plotting import display_image, display_image_grid
+CELL_SIZE = 1  # Размер клетки: одно из 1, 2, 4, 7, 14, 28
+SEED = 0        # Seed перестановки: эксперимент воспроизводим
+N_IMAGES = 5    # Сколько изображений показать
 
-# Загружаем набор данных MNIST 
-mnist = keras.datasets.mnist
-(x_train, y_train), (x_test, y_test) = mnist.load_data()
+# Загружаем набор данных MNIST (тестовая часть здесь не нужна)
+(x_train, y_train), _ = keras.datasets.mnist.load_data()
 
+# Задаём перестановку клеток изображения
+n_cells = (28 // CELL_SIZE) ** 2
+perm = make_permutation(n_cells, SEED)
+print(f"number of cells: {n_cells}, permutation: {perm}")
 
-# Показываем третье изображение из обучающего набора (индекс 2)
-display_image(x_train[2], y_train[2])
+images = x_train[:N_IMAGES]
+labels = y_train[:N_IMAGES]
+images_permuted = permute(images, CELL_SIZE, perm)
 
-# Показываем сетку из первых 10 изображений обучающего набора
-display_image_grid(x_train, y_train, num_images=10, rows=3, cols=4)
+# Сетка заполняется по строкам, поэтому чередуем пары
+# (исходное, переставленное): слева исходные, справа переставленные.
+pairs = np.stack([images, images_permuted], axis=1).reshape(-1, 28, 28)
+pair_labels = np.repeat(labels, 2)
+
+display_image_grid(pairs, pair_labels, num_images=2 * N_IMAGES, rows=N_IMAGES, cols=2)
