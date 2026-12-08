@@ -2,9 +2,10 @@
 """
 Наглядная проверка перестановки клеток на MNIST.
 
-Берёт первые 5 изображений обучающего набора, переставляет их клетки
-одной и той же перестановкой и показывает сетку 5 × 2:
-слева исходные изображения, справа переставленные.
+Берёт N_IMAGES первых  изображений обучающего набора, переставляет их клетки
+одной и той же перестановкой, восстанавливает исходный порядок
+и показывает сетку N_IMAGES × 3: в каждой строке исходное, переставленное
+и восстановленное изображение.
 """
 
 import os
@@ -16,7 +17,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
 from keras_setup import import_keras  # noqa: E402
-from permutation import make_permutation, permute  # noqa: E402
+from permutation import make_permutation, permute, unpermute  # noqa: E402
 from plotting import display_image_grid  # noqa: E402
 
 keras = import_keras()
@@ -36,10 +37,13 @@ print(f"number of cells: {n_cells}, permutation: {perm}")
 images = x_train[:N_IMAGES]
 labels = y_train[:N_IMAGES]
 images_permuted = permute(images, CELL_SIZE, perm)
+images_restored = unpermute(images_permuted, CELL_SIZE, perm)
 
-# Сетка заполняется по строкам, поэтому чередуем пары
-# (исходное, переставленное): слева исходные, справа переставленные.
-pairs = np.stack([images, images_permuted], axis=1).reshape(-1, 28, 28)
-pair_labels = np.repeat(labels, 2)
+print(f"restored == original: {np.array_equal(images_restored, images)}")
 
-display_image_grid(pairs, pair_labels, num_images=2 * N_IMAGES, rows=N_IMAGES, cols=2)
+# Сетка заполняется по строкам, поэтому чередуем тройки
+# (исходное, переставленное, восстановленное): по одной тройке в строке.
+triples = np.stack([images, images_permuted, images_restored], axis=1).reshape(-1, 28, 28)
+triple_labels = np.repeat(labels, 3)
+
+display_image_grid(triples, triple_labels, num_images=3 * N_IMAGES, rows=N_IMAGES, cols=3)
