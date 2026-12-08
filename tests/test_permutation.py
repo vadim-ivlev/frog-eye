@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Тесты для src/permutation.py (docs/spec/02-permutation.md)."""
 
 import numpy as np
