@@ -27,6 +27,7 @@ import numpy as np  # noqa: E402
 from sklearn.svm import SVC  # noqa: E402
 
 from mnist_data import prepare_data  # noqa: E402
+from params import read_command_line_params  # noqa: E402
 from plotting import save_and_show_incorrect_predictions_html  # noqa: E402
 
 
@@ -84,19 +85,16 @@ def evaluate_svm(
 
 
 def main() -> None:
+    n_train, n_test, cell_sizes, seed = read_command_line_params(cell_sizes=[28, 14])
     C = 5.0          # Штраф за ошибки классификации
     GAMMA = "scale"  # Ширина ядра RBF (scale = 1 / (n_features * X.var()))
-    N_TRAIN = 6000   # Сколько обучающих изображений взять (None — все 60000)
-    N_TEST = 1000    # Сколько тестовых изображений взять (None — все 10000)
-    CELL_SIZES = [28,14]  # Размеры клеток для перестановки изображения [28, 14, 7, 4, 2, 1]
-    SEED = 0         # Фиксируем seed для воспроизводимости
     # Каталог для HTML-страниц с ошибками (в .gitignore, создаётся при запуске)
     OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
 
-    for cell_size in CELL_SIZES:
+    for cell_size in cell_sizes:
         # Готовим данные: загрузка и перестановка клеток
         x_train, y_train, x_test, y_test = prepare_data(
-            cell_size=cell_size, seed=SEED, n_train=N_TRAIN, n_test=N_TEST
+            cell_size=cell_size, seed=seed, n_train=n_train, n_test=n_test
         )
         svm, train_time = train_svm(x_train, y_train, c=C, gamma=GAMMA)
         accuracy, predict_time, predictions = evaluate_svm(svm, x_test, y_test)
@@ -109,9 +107,9 @@ def main() -> None:
         if cell_size in [28]:
             save_and_show_incorrect_predictions_html(
                 x_test, predictions, y_test,
-                n_first=10, cell_size=cell_size, seed=SEED,
+                n_first=10, cell_size=cell_size, seed=seed,
                 output_dir=OUTPUT_DIR, filename=f"svm_errors_cell{cell_size}.html",
-                title_text=f"SVM Неверные предсказания <br>N_TRAIN={N_TRAIN}, N_TEST={N_TEST}, accuracy={accuracy:.4f}, train_time={train_time:.4f}"
+                title_text=f"SVM Неверные предсказания <br>N_TRAIN={n_train}, N_TEST={n_test}, accuracy={accuracy:.4f}, train_time={train_time:.4f}"
             )
 
 

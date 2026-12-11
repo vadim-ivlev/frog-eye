@@ -2,6 +2,10 @@
 
 Новые записи добавляйте сверху.
 
+## 2026-12-12
+
+- `src/params.py`: `read_command_line_params` (argparse, результат — `NamedTuple` `Params`) читает `--n-train`, `--n-test`, `--cell-sizes`, `--seed`; подключена в `main` скриптов `ocr_*.py`, константы `main` и параметры функций вместо глобальных переменных. Spec `docs/spec/03-params.md`, тесты `tests/test_params.py`.
+
 ## 2026-12-11
 
 - Задача 005 выполнена: `experiments/ocr_keras_cnn.py` — CNN на Keras (бэкенд torch), 6000/1000 изображений: accuracy 0.9540 при cell_size 28 и 0.9190 при 14 (в отличие от KNN/SVM перестановка клеток ухудшает результат свёрточной сети).
