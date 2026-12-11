@@ -104,8 +104,8 @@ def evaluate_knn(
 
 
 K = 3            # Число соседей для голосования KNN
-N_TRAIN = None   # Сколько обучающих изображений взять (None — все 60000)
-N_TEST = None    # Сколько тестовых изображений взять (None — все 10000)
+N_TRAIN = 6000   # Сколько обучающих изображений взять (None — все 60000)
+N_TEST = 1000    # Сколько тестовых изображений взять (None — все 10000)
 CELL_SIZES = [28, 14] # Размеры клеток для перестановки изображения [28, 14, 7, 4, 2, 1]
 SEED = 0         # Фиксируем seed для воспроизводимости
 # Каталог для HTML-страниц с ошибками (в .gitignore, создаётся при запуске)
@@ -118,6 +118,7 @@ def main() -> None:
         x_train, y_train, x_test, y_test = prepare_data(cell_size=cell_size, seed=SEED, n_train=N_TRAIN, n_test=N_TEST)
         # Обучаем классификатор 
         knn, train_time = train_knn(x_train, y_train, k=K)
+        
         # Оцениваем обученный классификатор на тестовой выборке
         accuracy, predict_time, predictions = evaluate_knn(knn, x_test, y_test)        
         print(f"cell_size: {cell_size:2d}, accuracy: {accuracy:.4f}, train_time: {train_time:.4f}, predict_time: {predict_time:.4f}")
