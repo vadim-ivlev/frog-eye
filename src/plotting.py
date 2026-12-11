@@ -2,6 +2,13 @@
 Функции для отображения изображений MNIST.
 """
 
+import base64
+import html
+import io
+import tempfile
+import webbrowser
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
@@ -112,3 +119,106 @@ def show_incorrect_predictions(
     # Подгоняем отступы, чтобы заголовки не перекрывались, и показываем фигуру
     plt.tight_layout()
     plt.show()
+
+
+def _png_data_uri(image: np.ndarray) -> str:
+    """Кодирует изображение в градациях серого как data URI с PNG."""
+    buf = io.BytesIO()
+    plt.imsave(buf, image, cmap='gray', format='png')
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def show_incorrect_predictions_html(
+    x_test: npt.ArrayLike,
+    predictions: npt.ArrayLike,
+    y_test: npt.ArrayLike,
+    n_first: int = 10,
+    cell_size: int = 28,
+    seed: int = 0,
+    path: str | Path | None = None,
+    open_browser: bool = True,
+) -> Path | None:
+    """Показывает первые n_first неверно классифицированных изображений в браузере.
+
+    Аналог show_incorrect_predictions: таблица из n_first строк, в каждой
+    исходное изображение (после unpermute), переставленное изображение,
+    предсказанная и истинная метки. Страница самодостаточна: изображения
+    встроены в HTML как PNG в base64.
+
+    Args:
+        x_test: тестовые изображения (N, 28, 28) с переставленными клетками.
+        predictions: предсказанные метки (N,).
+        y_test: истинные метки (N,).
+        n_first: сколько первых неверных предсказаний показать.
+        cell_size: размер клетки, с которым выполнена перестановка.
+        seed: seed перестановки (тот же, что в prepare_data).
+        path: куда сохранить HTML; None — временный файл.
+        open_browser: открыть ли страницу в браузере по умолчанию.
+
+    Returns:
+        Путь к созданному HTML-файлу или None, если неверных предсказаний нет.
+    """
+    x_test = np.asarray(x_test)
+    predictions = np.asarray(predictions)
+    y_test = np.asarray(y_test)
+
+    # Индексы первых n_first ошибок
+    indices = np.where(predictions != y_test)[0][:n_first]
+    if len(indices) == 0:
+        print("Неверных предсказаний нет.")
+        return None
+
+    # Та же перестановка, что в prepare_data, и обратная к ней
+    perm = make_permutation((28 // cell_size) ** 2, seed)
+    permuted = x_test[indices]
+    original = unpermute(permuted, cell_size, perm)
+
+    # Строки таблицы: номер в тесте, два изображения, предсказание, истинная метка
+    rows = []
+    for row, idx in enumerate(indices):
+        rows.append(
+            "<tr>"
+            f"<td>{idx}</td>"
+            f"<td><img src=\"{_png_data_uri(original[row])}\" alt=\"исходное\"></td>"
+            f"<td><img src=\"{_png_data_uri(permuted[row])}\" alt=\"переставленное\"></td>"
+            f"<td class=\"pred\">{html.escape(str(predictions[idx]))}</td>"
+            f"<td class=\"true\">{html.escape(str(y_test[idx]))}</td>"
+            "</tr>"
+        )
+
+    page = f"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Неверные предсказания</title>
+<style>
+  body {{ font-family: sans-serif; margin: 24px; }}
+  table {{ border-collapse: collapse; }}
+  th, td {{ border: 1px solid #ccc; padding: 6px 14px; text-align: center; }}
+  img {{ width: 112px; height: 112px; image-rendering: pixelated; display: block; }}
+  .pred, .true {{ font-size: 40px; font-weight: bold; }}
+  .pred {{ color: #d62728; }}
+  .true {{ color: #2ca02c; }}
+</style>
+</head>
+<body>
+<h1>Неверные предсказания (cell_size={cell_size}, seed={seed})</h1>
+<table>
+<tr><th>№ в тесте</th><th>исходное</th><th>переставленное</th><th>предсказание</th><th>истинная метка</th></tr>
+{chr(10).join(rows)}
+</table>
+</body>
+</html>
+"""
+
+    if path is None:
+        with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as f:
+            f.write(page)
+            out = Path(f.name)
+    else:
+        out = Path(path)
+        out.write_text(page, encoding="utf-8")
+
+    if open_browser:
+        webbrowser.open(out.resolve().as_uri())
+    return out

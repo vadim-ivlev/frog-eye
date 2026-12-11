@@ -29,6 +29,7 @@ from sklearn.neighbors import KNeighborsClassifier  # noqa: E402
 
 from mnist_data import prepare_data  # noqa: E402
 from plotting import show_incorrect_predictions  # noqa: E402
+from plotting import show_incorrect_predictions_html  # noqa: E402
 
 
 def train_knn(
@@ -121,7 +122,9 @@ def main() -> None:
     
         # Показываем первые неверно классифицированные изображения для некоторых клеточных перестановок
         if cell_size in [28, 14]:
-            show_incorrect_predictions(x_test, predictions, y_test, n_first=10, cell_size=cell_size, seed=SEED)
+            # show_incorrect_predictions(x_test, predictions, y_test, n_first=10, cell_size=cell_size, seed=SEED)
+            show_incorrect_predictions_html(x_test, predictions, y_test, n_first=10, cell_size=cell_size, seed=SEED)
+            
 
 
 if __name__ == "__main__":
