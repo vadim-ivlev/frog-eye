@@ -222,3 +222,43 @@ def show_incorrect_predictions_html(
     if open_browser:
         webbrowser.open(out.resolve().as_uri())
     return out
+
+
+def save_and_show_incorrect_predictions_html(
+    x_test: npt.ArrayLike,
+    predictions: npt.ArrayLike,
+    y_test: npt.ArrayLike,
+    output_dir: str | Path,
+    filename: str,
+    n_first: int = 10,
+    cell_size: int = 28,
+    seed: int = 0,
+) -> Path | None:
+    """Сохраняет HTML-страницу с неверными предсказаниями в каталог и открывает её в браузере.
+
+    Обёртка над show_incorrect_predictions_html: создаёт каталог output_dir,
+    если его нет, и печатает путь к странице.
+
+    Args:
+        x_test: тестовые изображения (N, 28, 28) с переставленными клетками.
+        predictions: предсказанные метки (N,).
+        y_test: истинные метки (N,).
+        output_dir: каталог для страницы (создаётся при необходимости).
+        filename: имя HTML-файла внутри output_dir.
+        n_first: сколько первых неверных предсказаний показать.
+        cell_size: размер клетки, с которым выполнена перестановка.
+        seed: seed перестановки (тот же, что в prepare_data).
+
+    Returns:
+        Путь к созданному файлу или None, если неверных предсказаний нет.
+    """
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    html_path = show_incorrect_predictions_html(
+        x_test, predictions, y_test,
+        n_first=n_first, cell_size=cell_size, seed=seed, path=output_dir / filename,
+    )
+    if html_path is not None:
+        print(f"Страница с ошибками: {html_path}")
+    return html_path
+

@@ -29,7 +29,7 @@ from sklearn.neighbors import KNeighborsClassifier  # noqa: E402
 
 from mnist_data import prepare_data  # noqa: E402
 from plotting import show_incorrect_predictions  # noqa: E402
-from plotting import show_incorrect_predictions_html  # noqa: E402
+from plotting import save_and_show_incorrect_predictions_html  # noqa: E402
 
 
 def train_knn(
@@ -108,6 +108,8 @@ N_TRAIN = None   # Сколько обучающих изображений вз
 N_TEST = None    # Сколько тестовых изображений взять (None — все 10000)
 CELL_SIZES = [28, 14] # Размеры клеток для перестановки изображения [28, 14, 7, 4, 2, 1]
 SEED = 0         # Фиксируем seed для воспроизводимости
+# Каталог для HTML-страниц с ошибками (в .gitignore, создаётся при запуске)
+OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
 
 def main() -> None:
     
@@ -123,7 +125,11 @@ def main() -> None:
         # Показываем первые неверно классифицированные изображения для некоторых клеточных перестановок
         if cell_size in [28, 14]:
             # show_incorrect_predictions(x_test, predictions, y_test, n_first=10, cell_size=cell_size, seed=SEED)
-            show_incorrect_predictions_html(x_test, predictions, y_test, n_first=10, cell_size=cell_size, seed=SEED)
+            save_and_show_incorrect_predictions_html(
+                x_test, predictions, y_test,
+                n_first=10, cell_size=cell_size, seed=SEED,
+                output_dir=OUTPUT_DIR, filename=f"knn_errors_cell{cell_size}.html",
+            )
             
 
 

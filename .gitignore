@@ -12,6 +12,9 @@ data/
 *.ckpt
 *.npz
 
+# результаты экспериментов (HTML-страницы и т.п.)
+experiments/output/
+
 # macOS
 .DS_Store
 
