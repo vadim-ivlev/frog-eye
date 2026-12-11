@@ -74,31 +74,81 @@ def prepare_data(cell_size: int, seed: int) -> tuple[np.ndarray, np.ndarray, np.
     return x_train, y_train, x_test, y_test
 
 
+def train_knn(
+    x_train: np.ndarray, y_train: np.ndarray
+) -> tuple[KNeighborsClassifier, float]:
+    """Подготавливает векторы и «обучает» KNN на обучающей выборке.
+
+    Изображения (N, 28, 28) разворачиваются в векторы по 784 пикселя, значения
+    нормализуются в [0, 1], после чего классификатор запоминает обучающие данные.
+
+    Args:
+        x_train: обучающие изображения (N, 28, 28), возможно с переставленными клетками.
+        y_train: метки обучающих изображений.
+
+    Returns:
+        Кортеж (обученный классификатор, время обучения в секундах).
+    """
+    # Разворачиваем каждое изображение в вектор из 784 пикселей
+    # и приводим значения к диапазону [0, 1]
+    x_train = x_train.reshape(len(x_train), -1) / 255.0
+
+    # Создаём классификатор: K соседей, расчёт на всех ядрах процессора
+    knn = KNeighborsClassifier(n_neighbors=K, n_jobs=-1)
+    # Засекаем время начала обучения
+    start = time.time()
+    # «Обучение» KNN: классификатор запоминает обучающие векторы и метки
+    knn.fit(x_train, y_train)
+    # вычисляем длительность
+    train_time = time.time() - start
+    print(f"train time: {train_time:.1f} s")
+    return knn, train_time
+
+
+def evaluate_knn(
+    knn: KNeighborsClassifier, x_test: np.ndarray, y_test: np.ndarray
+) -> tuple[float, float]:
+    """Считает accuracy обученного KNN на тестовой выборке.
+
+    Изображения (N, 28, 28) разворачиваются в векторы по 784 пикселя, значения
+    нормализуются в [0, 1]. Возвращаемое время — это время предсказания
+    (у KNN именно оно значимо, обучение лишь запоминает данные).
+
+    Args:
+        knn: обученный классификатор.
+        x_test: тестовые изображения (N, 28, 28), клетки переставлены так же, как у обучающих.
+        y_test: метки тестовых изображений.
+
+    Returns:
+        Кортеж (accuracy, время предсказания в секундах).
+    """
+    # Тестовые изображения тоже разворачиваем в векторы по 784 и нормализуем
+    x_test = x_test.reshape(len(x_test), -1) / 255.0
+
+    # Засекаем время начала предсказания
+    start = time.time()
+    # Оцениваем качество на тестовой выборке.
+    # accuracy = число верных ответов / число тестовых изображений.
+    # Тестовые изображения при этом в «обучении» не участвуют.
+    # score(X, y) делает predict(X) и считает долю совпадений с y.
+    # То есть knn.score(x_test, y_test) эквивалентно (knn.predict(x_test) == y_test).mean().
+    accuracy = knn.score(x_test, y_test)
+    predict_time = time.time() - start
+
+    # Выводим accuracy и время предсказания
+    print(f"accuracy: {accuracy:.4f} (predict time: {predict_time:.1f} s)")
+    return accuracy, predict_time
+
+
 def main() -> float:
     # Готовим данные: загрузка, перестановка клеток, нормализация
     x_train, y_train, x_test, y_test = prepare_data(cell_size=1, seed=0)
     
-    # Разворачиваем каждое изображение в вектор из 784 пикселей
-    # и приводим значения к диапазону [0, 1]
-    x_train = x_train.reshape(len(x_train), -1) / 255.0
-    x_test = x_test.reshape(len(x_test), -1) / 255.0
-    
-    # Создаём классификатор: K соседей, расчёт на всех ядрах процессора
-    knn = KNeighborsClassifier(n_neighbors=K, n_jobs=-1)
-    # «Обучение» KNN: классификатор запоминает обучающие векторы и метки
-    knn.fit(x_train, y_train)
+    # Обучаем классификатор 
+    knn, train_time = train_knn(x_train, y_train)
 
-    # Засекаем время начала предсказания
-    start = time.time()
-    # Оцениваем качество на тестовой выборке. 
-    # accuracy = число верных ответов / число тестовых изображений.
-    # Тестовые изображения при этом в «обучении» не участвуют.
-    # score(X, y) делает predict(X) и считает долю совпадений с y. 
-    # То есть knn.score(x_test, y_test) эквивалентно (knn.predict(x_test) == y_test).mean().
-    accuracy = knn.score(x_test, y_test)
-
-    # Выводим accuracy и время предсказания
-    print(f"accuracy: {accuracy:.4f} (predict time: {time.time() - start:.1f} s)")
+    # Оцениваем обученный классификатор на тестовой выборке
+    accuracy, predict_time = evaluate_knn(knn, x_test, y_test)
     # Возвращаем accuracy, чтобы использовать его из другого кода
     return accuracy
 
