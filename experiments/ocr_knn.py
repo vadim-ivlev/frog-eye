@@ -29,31 +29,7 @@ import sklearn  # noqa: E402
 from sklearn.neighbors import KNeighborsClassifier  # noqa: E402
 
 from mnist_data import prepare_data  # noqa: E402
-import matplotlib.pyplot as plt  # noqa: E402
-
-
-# Показываем неверно классифицированные изображения
-def show_incorrect_predictions(x_test: np.ndarray, predictions: np.ndarray, y_test: np.ndarray, n_first: int = 10) -> None:
-    """Показывает первые n_first неверно классифицированные изображения.
-
-    Args:
-        x_test: тестовые изображения (N, 28, 28).
-        predictions: предсказанные метки.
-        y_test: истинные метки.
-        n_first: количество первых неверных предсказаний для отображения.
-    """
-    
-    # Выбираем первые 10 предсказаний ошибочных предсказаний вместе с изображениями
-    incorrect_indices = np.where(predictions != y_test)[0][:n_first]
-    incorrect_predictions = predictions[incorrect_indices]
-    incorrect_images = x_test[incorrect_indices]
-    restored_incorrect_images = incorrect_images.reshape(len(incorrect_images), 28, 28)
-    for i, (img, pred) in enumerate(zip(incorrect_images, incorrect_predictions)):
-        plt.subplot(2, 5, i + 1)
-        plt.imshow(img.reshape(28, 28), cmap='gray')
-        plt.title(f"Pred: {pred}")
-        plt.axis('off')
-    plt.show()
+from plotting import show_incorrect_predictions  # noqa: E402
 
 
 def train_knn(
