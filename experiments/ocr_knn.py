@@ -29,6 +29,31 @@ import sklearn  # noqa: E402
 from sklearn.neighbors import KNeighborsClassifier  # noqa: E402
 
 from mnist_data import prepare_data  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+
+
+# Показываем неверно классифицированные изображения
+def show_incorrect_predictions(x_test: np.ndarray, predictions: np.ndarray, y_test: np.ndarray, n_first: int = 10) -> None:
+    """Показывает первые n_first неверно классифицированные изображения.
+
+    Args:
+        x_test: тестовые изображения (N, 28, 28).
+        predictions: предсказанные метки.
+        y_test: истинные метки.
+        n_first: количество первых неверных предсказаний для отображения.
+    """
+    
+    # Выбираем первые 10 предсказаний ошибочных предсказаний вместе с изображениями
+    incorrect_indices = np.where(predictions != y_test)[0][:n_first]
+    incorrect_predictions = predictions[incorrect_indices]
+    incorrect_images = x_test[incorrect_indices]
+    restored_incorrect_images = incorrect_images.reshape(len(incorrect_images), 28, 28)
+    for i, (img, pred) in enumerate(zip(incorrect_images, incorrect_predictions)):
+        plt.subplot(2, 5, i + 1)
+        plt.imshow(img.reshape(28, 28), cmap='gray')
+        plt.title(f"Pred: {pred}")
+        plt.axis('off')
+    plt.show()
 
 
 def train_knn(
@@ -76,7 +101,7 @@ def evaluate_knn(
         y_test: метки тестовых изображений.
 
     Returns:
-        Кортеж (accuracy, время предсказания в секундах).
+        Кортеж (accuracy, время предсказания в секундах, предсказанные метки).
     """
     # Тестовые изображения тоже разворачиваем в векторы по 784 и нормализуем
     x_test = x_test.reshape(len(x_test), -1) / 255.0
@@ -88,10 +113,18 @@ def evaluate_knn(
     # Тестовые изображения при этом в «обучении» не участвуют.
     # score(X, y) делает predict(X) и считает долю совпадений с y.
     # То есть knn.score(x_test, y_test) эквивалентно (knn.predict(x_test) == y_test).mean().
-    accuracy = knn.score(x_test, y_test)
+    # accuracy = knn.score(x_test, y_test)
+    
+    # Предсказания классов для тестовых изображений
+    predictions = knn.predict(x_test)
+    # accuracy = число верных ответов / число тестовых изображений.
+    accuracy = (predictions == y_test).mean()
+        
     predict_time = time.time() - start
 
-    return accuracy, predict_time
+    return accuracy, predict_time, predictions
+
+
 
 K = 3            # Число соседей для голосования KNN
 N_TRAIN = None   # Сколько обучающих изображений взять (None — все 60000)
@@ -106,9 +139,12 @@ def main() -> float:
         # Обучаем классификатор 
         knn, train_time = train_knn(x_train, y_train)
         # Оцениваем обученный классификатор на тестовой выборке
-        accuracy, predict_time = evaluate_knn(knn, x_test, y_test)        
+        accuracy, predict_time, predictions = evaluate_knn(knn, x_test, y_test)        
         print(f"cell_size: {cell_size:2d}, accuracy: {accuracy:.4f}, train_time: {train_time:.4f}, predict_time: {predict_time:.4f}")
     
+        # Показываем первые неверно классифицированные изображения
+        show_incorrect_predictions(x_test, predictions, y_test, n_first=10)
+
 
 if __name__ == "__main__":
     main()
