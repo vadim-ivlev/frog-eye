@@ -43,7 +43,4 @@ def prepare_data(
     x_train = permute(x_train, cell_size, perm)
     x_test = permute(x_test, cell_size, perm)
 
-    # Выводим информацию о параметрах перестановки и размерах выборок
-    print(f"cell_size={cell_size}, seed={seed}, train length={len(x_train)}, test length={len(x_test)}")
-
     return x_train, y_train, x_test, y_test

@@ -30,10 +30,6 @@ from sklearn.neighbors import KNeighborsClassifier  # noqa: E402
 
 from mnist_data import prepare_data  # noqa: E402
 
-K = 3            # Число соседей
-N_TRAIN = None   # Сколько обучающих изображений взять (None — все 60000)
-N_TEST = None    # Сколько тестовых изображений взять (None — все 10000)
-
 
 def train_knn(
     x_train: np.ndarray, y_train: np.ndarray
@@ -62,7 +58,6 @@ def train_knn(
     knn.fit(x_train, y_train)
     # вычисляем длительность
     train_time = time.time() - start
-    print(f"train time: {train_time:.1f} s")
     return knn, train_time
 
 
@@ -96,23 +91,24 @@ def evaluate_knn(
     accuracy = knn.score(x_test, y_test)
     predict_time = time.time() - start
 
-    # Выводим accuracy и время предсказания
-    print(f"accuracy: {accuracy:.4f} (predict time: {predict_time:.1f} s)")
     return accuracy, predict_time
 
+K = 3            # Число соседей для голосования KNN
+N_TRAIN = None   # Сколько обучающих изображений взять (None — все 60000)
+N_TEST = None    # Сколько тестовых изображений взять (None — все 10000)
+CELL_SIZES = [28, 14, 7, 4, 2, 1] # Размеры клеток для перестановки изображения
 
 def main() -> float:
-    # Готовим данные: загрузка, перестановка клеток, нормализация
-    x_train, y_train, x_test, y_test = prepare_data(cell_size=1, seed=0, n_train=N_TRAIN, n_test=N_TEST)
     
-    # Обучаем классификатор 
-    knn, train_time = train_knn(x_train, y_train)
-
-    # Оцениваем обученный классификатор на тестовой выборке
-    accuracy, predict_time = evaluate_knn(knn, x_test, y_test)
-    # Возвращаем accuracy, чтобы использовать его из другого кода
-    return accuracy
-
+    for cell_size in CELL_SIZES:
+        # Готовим данные: загрузка, перестановка клеток, нормализация
+        x_train, y_train, x_test, y_test = prepare_data(cell_size=cell_size, seed=0, n_train=N_TRAIN, n_test=N_TEST)
+        # Обучаем классификатор 
+        knn, train_time = train_knn(x_train, y_train)
+        # Оцениваем обученный классификатор на тестовой выборке
+        accuracy, predict_time = evaluate_knn(knn, x_test, y_test)        
+        print(f"cell_size: {cell_size:2d}, accuracy: {accuracy:.4f}, train_time: {train_time:.4f}, predict_time: {predict_time:.4f}")
+    
 
 if __name__ == "__main__":
     main()
