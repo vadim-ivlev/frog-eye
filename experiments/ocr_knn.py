@@ -25,7 +25,6 @@ import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
 import numpy as np  # noqa: E402
-import sklearn  # noqa: E402
 from sklearn.neighbors import KNeighborsClassifier  # noqa: E402
 
 from mnist_data import prepare_data  # noqa: E402
@@ -33,7 +32,7 @@ from plotting import show_incorrect_predictions  # noqa: E402
 
 
 def train_knn(
-    x_train: np.ndarray, y_train: np.ndarray
+    x_train: np.ndarray, y_train: np.ndarray, k: int
 ) -> tuple[KNeighborsClassifier, float]:
     """Подготавливает векторы и «обучает» KNN на обучающей выборке.
 
@@ -43,7 +42,8 @@ def train_knn(
     Args:
         x_train: обучающие изображения (N, 28, 28), возможно с переставленными клетками.
         y_train: метки обучающих изображений.
-
+        k: число ближайших соседей.
+        
     Returns:
         Кортеж (обученный классификатор, время обучения в секундах).
     """
@@ -52,7 +52,7 @@ def train_knn(
     x_train = x_train.reshape(len(x_train), -1) / 255.0
 
     # Создаём классификатор: K соседей, расчёт на всех ядрах процессора
-    knn = KNeighborsClassifier(n_neighbors=K, n_jobs=-1)
+    knn = KNeighborsClassifier(n_neighbors=k, n_jobs=-1)
     # Засекаем время начала обучения
     start = time.time()
     # «Обучение» KNN: классификатор запоминает обучающие векторы и метки
@@ -64,7 +64,7 @@ def train_knn(
 
 def evaluate_knn(
     knn: KNeighborsClassifier, x_test: np.ndarray, y_test: np.ndarray
-) -> tuple[float, float]:
+) -> tuple[float, float, np.ndarray]:
     """Считает accuracy обученного KNN на тестовой выборке.
 
     Изображения (N, 28, 28) разворачиваются в векторы по 784 пикселя, значения
@@ -108,13 +108,13 @@ N_TEST = None    # Сколько тестовых изображений взя
 CELL_SIZES = [28, 14] # Размеры клеток для перестановки изображения [28, 14, 7, 4, 2, 1]
 SEED = 0         # Фиксируем seed для воспроизводимости
 
-def main() -> float:
+def main() -> None:
     
     for cell_size in CELL_SIZES:
         # Готовим данные: загрузка, перестановка клеток, нормализация
         x_train, y_train, x_test, y_test = prepare_data(cell_size=cell_size, seed=SEED, n_train=N_TRAIN, n_test=N_TEST)
         # Обучаем классификатор 
-        knn, train_time = train_knn(x_train, y_train)
+        knn, train_time = train_knn(x_train, y_train, k=K)
         # Оцениваем обученный классификатор на тестовой выборке
         accuracy, predict_time, predictions = evaluate_knn(knn, x_test, y_test)        
         print(f"cell_size: {cell_size:2d}, accuracy: {accuracy:.4f}, train_time: {train_time:.4f}, predict_time: {predict_time:.4f}")
