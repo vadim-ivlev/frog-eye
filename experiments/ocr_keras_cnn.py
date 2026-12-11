@@ -30,15 +30,6 @@ from plotting import save_and_show_incorrect_predictions_html  # noqa: E402
 
 keras = import_keras()
 
-EPOCHS = 5       # Число проходов по обучающей выборке
-BATCH_SIZE = 128  # Размер мини-батча
-N_TRAIN = 6000   # Сколько обучающих изображений взять (None — все 60000)
-N_TEST = 1000    # Сколько тестовых изображений взять (None — все 10000)
-CELL_SIZES = [28, 14, 7, 4, 2, 1]  # Размеры клеток для перестановки изображения [28, 14, 7, 4, 2, 1]
-SEED = 0         # Фиксируем seed для воспроизводимости
-# Каталог для HTML-страниц с ошибками (в .gitignore, создаётся при запуске)
-OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
-
 
 def preprocess(x: np.ndarray) -> np.ndarray:
     """Нормализует в [0, 1] и добавляет ось канала: (N, 28, 28) -> (N, 28, 28, 1)."""
@@ -59,18 +50,23 @@ def build_model():
     ])
 
 
-def train_keras_cnn(x_train: np.ndarray, y_train: np.ndarray):
+def train_keras_cnn(
+    x_train: np.ndarray, y_train: np.ndarray, epochs: int, batch_size: int, seed: int
+):
     """Обучает CNN на обучающей выборке.
 
     Args:
         x_train: обучающие изображения (N, 28, 28), возможно с переставленными клетками.
         y_train: метки обучающих изображений.
+        epochs: число проходов по обучающей выборке.
+        batch_size: размер мини-батча.
+        seed: seed инициализации весов и перемешивания.
 
     Returns:
         Кортеж (обученная модель, время обучения в секундах).
     """
     # Фиксируем seed инициализации весов и перемешивания
-    keras.utils.set_random_seed(SEED)
+    keras.utils.set_random_seed(seed)
     model = build_model()
     model.compile(
         optimizer="adam",
@@ -78,7 +74,7 @@ def train_keras_cnn(x_train: np.ndarray, y_train: np.ndarray):
         metrics=["accuracy"],
     )
     start = time.time()
-    model.fit(preprocess(x_train), y_train, epochs=EPOCHS, batch_size=BATCH_SIZE, verbose=0)
+    model.fit(preprocess(x_train), y_train, epochs=epochs, batch_size=batch_size, verbose=0)
     train_time = time.time() - start
     return model, train_time
 
@@ -108,12 +104,23 @@ def evaluate_keras_cnn(
 
 
 def main() -> None:
+    EPOCHS = 5       # Число проходов по обучающей выборке
+    BATCH_SIZE = 128  # Размер мини-батча
+    N_TRAIN = 6000   # Сколько обучающих изображений взять (None — все 60000)
+    N_TEST = 1000    # Сколько тестовых изображений взять (None — все 10000)
+    CELL_SIZES = [28, 14, 7, 4, 2, 1]  # Размеры клеток для перестановки изображения [28, 14, 7, 4, 2, 1]
+    SEED = 0         # Фиксируем seed для воспроизводимости
+    # Каталог для HTML-страниц с ошибками (в .gitignore, создаётся при запуске)
+    OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
+
     for cell_size in CELL_SIZES:
         # Готовим данные: загрузка и перестановка клеток
         x_train, y_train, x_test, y_test = prepare_data(
             cell_size=cell_size, seed=SEED, n_train=N_TRAIN, n_test=N_TEST
         )
-        model, train_time = train_keras_cnn(x_train, y_train)
+        model, train_time = train_keras_cnn(
+            x_train, y_train, epochs=EPOCHS, batch_size=BATCH_SIZE, seed=SEED
+        )
         accuracy, predict_time, predictions = evaluate_keras_cnn(model, x_test, y_test)
         print(
             f"cell_size: {cell_size:2d}, accuracy: {accuracy:.4f}, "

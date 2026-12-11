@@ -29,17 +29,10 @@ from sklearn.svm import SVC  # noqa: E402
 from mnist_data import prepare_data  # noqa: E402
 from plotting import save_and_show_incorrect_predictions_html  # noqa: E402
 
-C = 5.0          # Штраф за ошибки классификации
-GAMMA = "scale"  # Ширина ядра RBF (scale = 1 / (n_features * X.var()))
-N_TRAIN = 6000   # Сколько обучающих изображений взять (None — все 60000)
-N_TEST = 1000    # Сколько тестовых изображений взять (None — все 10000)
-CELL_SIZES = [28,14]  # Размеры клеток для перестановки изображения [28, 14, 7, 4, 2, 1]
-SEED = 0         # Фиксируем seed для воспроизводимости
-# Каталог для HTML-страниц с ошибками (в .gitignore, создаётся при запуске)
-OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
 
-
-def train_svm(x_train: np.ndarray, y_train: np.ndarray) -> tuple[SVC, float]:
+def train_svm(
+    x_train: np.ndarray, y_train: np.ndarray, c: float, gamma: str | float
+) -> tuple[SVC, float]:
     """Подготавливает векторы и обучает SVM на обучающей выборке.
 
     Изображения (N, 28, 28) разворачиваются в векторы по 784 пикселя, значения
@@ -48,6 +41,8 @@ def train_svm(x_train: np.ndarray, y_train: np.ndarray) -> tuple[SVC, float]:
     Args:
         x_train: обучающие изображения (N, 28, 28), возможно с переставленными клетками.
         y_train: метки обучающих изображений.
+        c: штраф за ошибки классификации.
+        gamma: ширина ядра RBF.
 
     Returns:
         Кортеж (обученный классификатор, время обучения в секундах).
@@ -56,7 +51,7 @@ def train_svm(x_train: np.ndarray, y_train: np.ndarray) -> tuple[SVC, float]:
     # и приводим значения к диапазону [0, 1]
     x_train = x_train.reshape(len(x_train), -1) / 255.0
 
-    svm = SVC(kernel="rbf", C=C, gamma=GAMMA)
+    svm = SVC(kernel="rbf", C=c, gamma=gamma)
     start = time.time()
     svm.fit(x_train, y_train)
     train_time = time.time() - start
@@ -89,12 +84,21 @@ def evaluate_svm(
 
 
 def main() -> None:
+    C = 5.0          # Штраф за ошибки классификации
+    GAMMA = "scale"  # Ширина ядра RBF (scale = 1 / (n_features * X.var()))
+    N_TRAIN = 6000   # Сколько обучающих изображений взять (None — все 60000)
+    N_TEST = 1000    # Сколько тестовых изображений взять (None — все 10000)
+    CELL_SIZES = [28,14]  # Размеры клеток для перестановки изображения [28, 14, 7, 4, 2, 1]
+    SEED = 0         # Фиксируем seed для воспроизводимости
+    # Каталог для HTML-страниц с ошибками (в .gitignore, создаётся при запуске)
+    OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
+
     for cell_size in CELL_SIZES:
         # Готовим данные: загрузка и перестановка клеток
         x_train, y_train, x_test, y_test = prepare_data(
             cell_size=cell_size, seed=SEED, n_train=N_TRAIN, n_test=N_TEST
         )
-        svm, train_time = train_svm(x_train, y_train)
+        svm, train_time = train_svm(x_train, y_train, c=C, gamma=GAMMA)
         accuracy, predict_time, predictions = evaluate_svm(svm, x_test, y_test)
         print(
             f"cell_size: {cell_size:2d}, accuracy: {accuracy:.4f}, "
