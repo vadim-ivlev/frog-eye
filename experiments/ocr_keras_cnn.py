@@ -59,7 +59,7 @@ def build_model():
     ])
 
 
-def train_keras(x_train: np.ndarray, y_train: np.ndarray):
+def train_keras_cnn(x_train: np.ndarray, y_train: np.ndarray):
     """Обучает CNN на обучающей выборке.
 
     Args:
@@ -83,7 +83,7 @@ def train_keras(x_train: np.ndarray, y_train: np.ndarray):
     return model, train_time
 
 
-def evaluate_keras(
+def evaluate_keras_cnn(
     model, x_test: np.ndarray, y_test: np.ndarray
 ) -> tuple[float, float, np.ndarray]:
     """Считает accuracy обученной сети на тестовой выборке.
@@ -113,8 +113,8 @@ def main() -> None:
         x_train, y_train, x_test, y_test = prepare_data(
             cell_size=cell_size, seed=SEED, n_train=N_TRAIN, n_test=N_TEST
         )
-        model, train_time = train_keras(x_train, y_train)
-        accuracy, predict_time, predictions = evaluate_keras(model, x_test, y_test)
+        model, train_time = train_keras_cnn(x_train, y_train)
+        accuracy, predict_time, predictions = evaluate_keras_cnn(model, x_test, y_test)
         print(
             f"cell_size: {cell_size:2d}, accuracy: {accuracy:.4f}, "
             f"train_time: {train_time:.4f}, predict_time: {predict_time:.4f}"
