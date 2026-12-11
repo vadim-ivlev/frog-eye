@@ -106,20 +106,22 @@ K = 3            # Число соседей для голосования KNN
 N_TRAIN = None   # Сколько обучающих изображений взять (None — все 60000)
 N_TEST = None    # Сколько тестовых изображений взять (None — все 10000)
 CELL_SIZES = [28, 14] # Размеры клеток для перестановки изображения [28, 14, 7, 4, 2, 1]
+SEED = 0         # Фиксируем seed для воспроизводимости
 
 def main() -> float:
     
     for cell_size in CELL_SIZES:
         # Готовим данные: загрузка, перестановка клеток, нормализация
-        x_train, y_train, x_test, y_test = prepare_data(cell_size=cell_size, seed=0, n_train=N_TRAIN, n_test=N_TEST)
+        x_train, y_train, x_test, y_test = prepare_data(cell_size=cell_size, seed=SEED, n_train=N_TRAIN, n_test=N_TEST)
         # Обучаем классификатор 
         knn, train_time = train_knn(x_train, y_train)
         # Оцениваем обученный классификатор на тестовой выборке
         accuracy, predict_time, predictions = evaluate_knn(knn, x_test, y_test)        
         print(f"cell_size: {cell_size:2d}, accuracy: {accuracy:.4f}, train_time: {train_time:.4f}, predict_time: {predict_time:.4f}")
     
-        # Показываем первые неверно классифицированные изображения
-        show_incorrect_predictions(x_test, predictions, y_test, n_first=10)
+        # Показываем первые неверно классифицированные изображения для некоторых клеточных перестановок
+        if cell_size in [28, 14]:
+            show_incorrect_predictions(x_test, predictions, y_test, n_first=10, cell_size=cell_size, seed=SEED)
 
 
 if __name__ == "__main__":

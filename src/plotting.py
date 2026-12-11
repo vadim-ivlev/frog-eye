@@ -4,6 +4,9 @@
 
 import matplotlib.pyplot as plt
 import numpy as np
+import numpy.typing as npt
+
+from permutation import make_permutation, unpermute
 
 
 def display_image(image, label):
@@ -45,24 +48,67 @@ def display_image_grid(images, labels, num_images=10, rows=3, cols=4):
     plt.show()
 
 
-def show_incorrect_predictions(x_test: np.ndarray, predictions: np.ndarray, y_test: np.ndarray, n_first: int = 10) -> None:
+def show_incorrect_predictions(
+    x_test: npt.ArrayLike,
+    predictions: npt.ArrayLike,
+    y_test: npt.ArrayLike,
+    n_first: int = 10,
+    cell_size: int = 28,
+    seed: int = 0,
+) -> None:
     """Показывает первые n_first неверно классифицированные изображения.
 
+    Решётка из n_first строк (меньше, если ошибок меньше). В каждой строке
+    четыре ячейки: исходное изображение (после unpermute), переставленное
+    изображение (как его видел классификатор), предсказанная и истинная метки.
+
     Args:
-        x_test: тестовые изображения (N, 28, 28).
-        predictions: предсказанные метки.
-        y_test: истинные метки.
-        n_first: количество первых неверных предсказаний для отображения.
+        x_test: тестовые изображения (N, 28, 28) с переставленными клетками.
+        predictions: предсказанные метки (N,).
+        y_test: истинные метки (N,).
+        n_first: сколько первых неверных предсказаний показать.
+        cell_size: размер клетки, с которым выполнена перестановка.
+        seed: seed перестановки (тот же, что в prepare_data).
     """
-    
-    # Выбираем первые 10 предсказаний ошибочных предсказаний вместе с изображениями
-    incorrect_indices = np.where(predictions != y_test)[0][:n_first]
-    incorrect_predictions = predictions[incorrect_indices]
-    incorrect_images = x_test[incorrect_indices]
-    unpermuted_incorrect_images = incorrect_images.reshape(len(incorrect_images), 28, 28)
-    for i, (img, pred) in enumerate(zip(incorrect_images, incorrect_predictions)):
-        plt.subplot(2, 5, i + 1)
-        plt.imshow(img.reshape(28, 28), cmap='gray')
-        plt.title(f"Pred: {pred}")
-        plt.axis('off')
+    x_test = np.asarray(x_test)
+    predictions = np.asarray(predictions)
+    y_test = np.asarray(y_test)
+
+    # Индексы первых n_first ошибок
+    indices = np.where(predictions != y_test)[0][:n_first]
+    if len(indices) == 0:
+        print("Неверных предсказаний нет.")
+        return
+
+    # Та же перестановка, что в prepare_data, и обратная к ней для исходных изображений
+    perm = make_permutation((28 // cell_size) ** 2, seed)
+    permuted = x_test[indices]
+    original = unpermute(permuted, cell_size, perm)
+
+    # Одна строка на ошибку: исходное, переставленное, предсказание, истинная метка
+    n = len(indices)
+    # Подписи столбцов решётки (выводятся над первой строкой)
+    titles = ["исходное", "переставленное", "предсказание", "истинная метка"]
+    # Решётка n строк × 4 столбца; squeeze=False — axes всегда двумерный, даже при n == 1
+    fig, axes = plt.subplots(n, 4, figsize=(7, 1.5 * n + 0.5), squeeze=False)
+    # row — номер строки решётки, idx — индекс ошибки в исходных массивах
+    for row, idx in enumerate(indices):
+        # Столбец 0: исходное изображение, столбец 1: переставленное
+        axes[row, 0].imshow(original[row], cmap='gray')
+        axes[row, 1].imshow(permuted[row], cmap='gray')
+        # Столбцы 2 и 3: метки крупным текстом по центру ячейки
+        # (предсказание — красным, истинная метка — зелёным)
+        for col, label, color in ((2, predictions[idx], "tab:red"), (3, y_test[idx], "tab:green")):
+            axes[row, col].text(0.5, 0.5, str(label), ha="center", va="center",
+                                fontsize=28, color=color, transform=axes[row, col].transAxes)
+    # Убираем деления осей во всех ячейках, рамки оставляем
+    for ax in axes.ravel():
+        ax.set_xticks([])
+        ax.set_yticks([])
+    # Подписываем столбцы заголовками верхней строки
+    for col, title in enumerate(titles):
+        axes[0, col].set_title(title, fontsize=10)
+
+    # Подгоняем отступы, чтобы заголовки не перекрывались, и показываем фигуру
+    plt.tight_layout()
     plt.show()
