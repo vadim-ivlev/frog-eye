@@ -11,8 +11,6 @@ OCR рукописных цифр MNIST алгоритмом KNN (k ближай
   большое сглаживает границы между классами.
 - Плюсы: простота, нет обучения. Минусы: медленное предсказание (расстояния до
   всей обучающей выборки) и большой расход памяти.
-- Расстояние зависит от положения каждого пикселя, поэтому перестановка клеток
-  сильно меняет соседей. Это и проверяет проект.
 
 Обучает KNeighborsClassifier на обучающей части MNIST и считает accuracy
 на тестовой. Пиксели нормализуются в [0, 1] и разворачиваются в векторы длиной 784.
@@ -39,27 +37,31 @@ K = 3            # Число соседей
 N_TRAIN = None   # Сколько обучающих изображений взять (None — все 60000)
 N_TEST = None    # Сколько тестовых изображений взять (None — все 10000)
 
-def prepare_data(cell_size: int, seed: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def prepare_data(
+    cell_size: int, seed: int, n_train: int | None, n_test: int | None
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Готовит обучающие и тестовые данные для KNN.
 
-    Загружает MNIST, берёт первые N_TRAIN/N_TEST изображений, переставляет
-    клетки одной перестановкой (cell_size, seed) у обеих выборок, разворачивает
-    изображения в векторы по 784 пикселя и нормализует значения в [0, 1].
+    Загружает MNIST, берёт первые n_train/n_test изображений, переставляет
+    клетки одной перестановкой (cell_size, seed) у обеих выборок. Разворачивание
+    в векторы и нормализация выполняются позже, в train_knn и evaluate_knn.
 
     Args:
         cell_size: размер клетки для permute: 1, 2, 4, 7, 14 или 28.
         seed: seed перестановки клеток.
+        n_train: сколько обучающих изображений взять (None — все 60000).
+        n_test: сколько тестовых изображений взять (None — все 10000).
 
     Returns:
-        Кортеж (x_train, y_train, x_test, y_test): x_* имеют форму (N, 784),
-        тип float, y_* — метки-цифры 0..9.
+        Кортеж (x_train, y_train, x_test, y_test): x_* имеют форму (N, 28, 28),
+        тип uint8 (значения 0..255, клетки переставлены), y_* — метки-цифры 0..9.
     """
     # Загружаем MNIST: изображения 28x28 (uint8, 0..255) и метки-цифры 0..9
     (x_train, y_train), (x_test, y_test) = keras.datasets.mnist.load_data()
 
-    # Берём первые N_TRAIN обучающих и N_TEST тестовых изображений вместе с метками
-    x_train, y_train = x_train[:N_TRAIN], y_train[:N_TRAIN]
-    x_test, y_test = x_test[:N_TEST], y_test[:N_TEST]
+    # Берём первые n_train обучающих и n_test тестовых изображений вместе с метками
+    x_train, y_train = x_train[:n_train], y_train[:n_train]
+    x_test, y_test = x_test[:n_test], y_test[:n_test]
 
     # Одна и та же перестановка клеток применяется к обучающим и тестовым изображениям
     perm = make_permutation((28 // cell_size) ** 2, seed)
@@ -142,7 +144,7 @@ def evaluate_knn(
 
 def main() -> float:
     # Готовим данные: загрузка, перестановка клеток, нормализация
-    x_train, y_train, x_test, y_test = prepare_data(cell_size=1, seed=0)
+    x_train, y_train, x_test, y_test = prepare_data(cell_size=1, seed=0, n_train=N_TRAIN, n_test=N_TEST)
     
     # Обучаем классификатор 
     knn, train_time = train_knn(x_train, y_train)
