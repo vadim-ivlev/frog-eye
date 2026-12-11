@@ -137,6 +137,7 @@ def show_incorrect_predictions_html(
     seed: int = 0,
     path: str | Path | None = None,
     open_browser: bool = True,
+    title_text: str = "Неверные предсказания",
 ) -> Path | None:
     """Показывает первые n_first неверно классифицированных изображений в браузере.
 
@@ -154,6 +155,7 @@ def show_incorrect_predictions_html(
         seed: seed перестановки (тот же, что в prepare_data).
         path: куда сохранить HTML; None — временный файл.
         open_browser: открыть ли страницу в браузере по умолчанию.
+        title_text: заголовок HTML-страницы.
 
     Returns:
         Путь к созданному HTML-файлу или None, если неверных предсказаний нет.
@@ -190,7 +192,7 @@ def show_incorrect_predictions_html(
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Неверные предсказания</title>
+<title>{title_text}</title>
 <style>
   body {{ font-family: sans-serif; margin: 24px; }}
   table {{ border-collapse: collapse; }}
@@ -202,7 +204,8 @@ def show_incorrect_predictions_html(
 </style>
 </head>
 <body>
-<h1>Неверные предсказания (cell_size={cell_size}, seed={seed})</h1>
+<h3>{title_text}</h3>
+<h3>(cell_size={cell_size}, seed={seed})</h3>
 <table>
 <tr><th>№ в тесте</th><th>исходное</th><th>переставленное</th><th>предсказание</th><th>истинная метка</th></tr>
 {chr(10).join(rows)}
@@ -233,6 +236,7 @@ def save_and_show_incorrect_predictions_html(
     n_first: int = 10,
     cell_size: int = 28,
     seed: int = 0,
+    title_text: str = "Неверные предсказания",
 ) -> Path | None:
     """Сохраняет HTML-страницу с неверными предсказаниями в каталог и открывает её в браузере.
 
@@ -248,6 +252,7 @@ def save_and_show_incorrect_predictions_html(
         n_first: сколько первых неверных предсказаний показать.
         cell_size: размер клетки, с которым выполнена перестановка.
         seed: seed перестановки (тот же, что в prepare_data).
+        title_text: заголовок HTML-страницы.
 
     Returns:
         Путь к созданному файлу или None, если неверных предсказаний нет.
@@ -257,6 +262,7 @@ def save_and_show_incorrect_predictions_html(
     html_path = show_incorrect_predictions_html(
         x_test, predictions, y_test,
         n_first=n_first, cell_size=cell_size, seed=seed, path=output_dir / filename,
+        title_text=title_text,
     )
     if html_path is not None:
         print(f"Страница с ошибками: {html_path}")

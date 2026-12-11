@@ -107,6 +107,7 @@ def main() -> None:
                 x_test, predictions, y_test,
                 n_first=10, cell_size=cell_size, seed=SEED,
                 output_dir=OUTPUT_DIR, filename=f"svm_errors_cell{cell_size}.html",
+                title_text=f"SVM Неверные предсказания <br>N_TRAIN={N_TRAIN}, N_TEST={N_TEST}, accuracy={accuracy:.4f}, train_time={train_time:.4f}"
             )
 
 
