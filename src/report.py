@@ -36,6 +36,6 @@ def print_result(result: OCRResult) -> None:
     """
     print(
         f"method: {result.method:<20}, cell_size: {result.cell_size:2d}, "
-        f"accuracy: {result.accuracy:.4f}, train_time: {result.train_time:.4f}, "
-        f"predict_time: {result.predict_time:.4f}"
+        f"accuracy: {result.accuracy:.3f}, train_time: {result.train_time:.3f}, "
+        f"predict_time: {result.predict_time:.3f}"
     )
