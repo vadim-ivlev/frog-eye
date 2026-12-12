@@ -2,6 +2,7 @@
 Печать результатов экспериментов (docs/spec/04-report.md).
 """
 
+from collections.abc import Sequence
 from typing import NamedTuple
 
 
@@ -40,3 +41,37 @@ def print_result(result: OCRResult) -> None:
         f"accuracy: {result.accuracy:.3f}, train_time: {result.train_time:.3f}, "
         f"predict_time: {result.predict_time:.3f}"
     )
+
+
+def format_results_table(
+    results: Sequence[OCRResult], n_train: int | None, n_test: int | None
+) -> str:
+    """Строит сравнительную таблицу accuracy в формате markdown.
+
+    Args:
+        results: результаты запусков разных методов.
+        n_train: сколько обучающих изображений использовано (None — все).
+        n_test: сколько тестовых изображений использовано (None — все).
+
+    Returns:
+        Markdown с заголовком, размерами выборок и таблицей: строки — cell_size,
+        столбцы — методы, в порядке первого появления в `results`.
+    """
+    # dict.fromkeys убирает повторы и сохраняет порядок
+    methods = list(dict.fromkeys(r.method for r in results))
+    cell_sizes = list(dict.fromkeys(r.cell_size for r in results))
+    accuracy = {(r.cell_size, r.method): f"{r.accuracy:.3f}" for r in results}
+
+    lines = [
+        "## Сравнительная таблица результатов OCR",
+        "после случайноых перестановок сегментов изображений разных размеров и различных методов.",
+        f"количество обучающих изображений: {'all' if n_train is None else n_train}, "
+        f"количество тестовых изображений: {'all' if n_test is None else n_test}",
+        "",
+        "| " + " | ".join(["cell_size", *methods]) + " |",
+        "|" + " ---: |" * (len(methods) + 1),
+    ]
+    for cell_size in cell_sizes:
+        cells = [accuracy.get((cell_size, method), "—") for method in methods]
+        lines.append("| " + " | ".join([str(cell_size), *cells]) + " |")
+    return "\n".join(lines) + "\n"

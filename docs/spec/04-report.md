@@ -5,6 +5,7 @@
 ## Контракт `src/report.py`
 
 ```python
+from collections.abc import Sequence
 from typing import NamedTuple
 
 class OCRResult(NamedTuple):
@@ -15,6 +16,10 @@ class OCRResult(NamedTuple):
     predict_time: float
 
 def print_result(result: OCRResult) -> None: ...
+
+def format_results_table(
+    results: Sequence[OCRResult], n_train: int | None, n_test: int | None
+) -> str: ...
 ```
 
 - Печатает одну строку: `method: Keras CNN      , cell_size:  7, num_cells:  16, accuracy: 0.950, train_time: 1.425, predict_time: 0.605`.
@@ -24,3 +29,23 @@ def print_result(result: OCRResult) -> None: ...
 - `accuracy` и времена — три знака после запятой.
 - Названия методов: `KNN`, `SVM`, `Keras MLP`, `Keras CNN`, `PyTorch MLP`, `PyTorch CNN`, `PyTorch CNN2`. Вызывается в `main` скриптов `experiments/ocr_*.py`.
 - `main` каждого скрипта возвращает `list[OCRResult]` — по одному элементу на размер клетки, в порядке `--cell-sizes`; в печатаемой строке те же поля и дополнительно `num_cells`.
+
+## Сравнительная таблица
+
+- `format_results_table` возвращает markdown: заголовок `# Сравнительная таблица результатов OCR`, строку `n_train: 6000, n_test: 1000` (`None` выводится как `all`) и таблицу accuracy.
+- Строки таблицы — `cell_size`, столбцы — названия методов; порядок тех и других — порядок первого появления в `results`.
+- В ячейке — accuracy с тремя знаками после запятой; если результата для пары нет — `—`.
+
+## `experiments/ocr_all.py`
+
+```python
+def main(
+    n_train: int | None = 6000,
+    n_test: int | None = 1000,
+    cell_sizes: Sequence[int] = (28, 14, 7, 4, 2, 1),
+) -> list[OCRResult]: ...
+```
+
+- Аргументы и командная строка работают так же, как в остальных `ocr_*.py` (`03-params.md`); все параметры командной строки действуют на каждый запускаемый скрипт.
+- По очереди вызывает `main` из `ocr_knn`, `ocr_svm`, `ocr_keras_mlp`, `ocr_pytorch_mlp`, `ocr_keras_cnn`, `ocr_pytorch_cnn` и возвращает их результаты одним списком.
+- Печатает таблицу на экран и сохраняет её в `experiments/ocr_all_results.md` (путь — константа модуля `RESULTS_PATH`; файл перезаписывается).
