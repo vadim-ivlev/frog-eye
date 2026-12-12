@@ -14,6 +14,9 @@ import os
 import sys
 from collections.abc import Sequence
 
+from rich.console import Console
+from rich.markdown import Markdown
+
 # Добавляем в путь поиска модулей каталог src и каталог самого скрипта
 EXPERIMENTS_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(EXPERIMENTS_DIR, "..", "src"))
@@ -60,7 +63,8 @@ def main(
         )
 
     table = format_results_table(results, params.n_train, params.n_test)
-    print(f"\n{table}")
+    # На экране — отрендеренный markdown, в файле — исходный
+    Console().print(Markdown(table))
     with open(RESULTS_PATH, "w", encoding="utf-8") as f:
         f.write(table)
 

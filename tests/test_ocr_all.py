@@ -30,5 +30,9 @@ def test_main_collects_results_and_saves_table(monkeypatch, tmp_path, capsys):
     assert calls == [(name, 100, 20, [28, 14]) for name in names]
     assert [(r.method, r.cell_size) for r in results] == [(n, c) for n in names for c in (28, 14)]
     table = path.read_text(encoding="utf-8")
-    assert "n_train: 100, n_test: 20" in table
-    assert table in capsys.readouterr().out
+    assert "обучающих изображений: 100, количество тестовых изображений: 20" in table
+    # На экране таблица отрендерена: разметки markdown в выводе нет
+    out = capsys.readouterr().out
+    assert "Сравнительная таблица результатов OCR" in out
+    assert all(value in out for value in ["cell_size", "0.500"])
+    assert "| ---" not in out and "# " not in out
