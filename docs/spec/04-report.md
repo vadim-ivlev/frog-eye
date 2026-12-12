@@ -22,5 +22,5 @@ def print_result(result: OCRResult) -> None: ...
 - `cell_size` выравнивается до двух символов.
 - `num_cells` — число клеток `(28 // cell_size) ** 2`, выравнивается до трёх символов. Вычисляется при печати, в `OCRResult` не хранится.
 - `accuracy` и времена — три знака после запятой.
-- Названия методов: `KNN`, `SVM`, `Keras MLP`, `Keras CNN`, `PyTorch CNN`. Вызывается в `main` скриптов `experiments/ocr_*.py`.
+- Названия методов: `KNN`, `SVM`, `Keras MLP`, `Keras CNN`, `PyTorch CNN`, `PyTorch CNN2`. Вызывается в `main` скриптов `experiments/ocr_*.py`.
 - `main` каждого скрипта возвращает `list[OCRResult]` — по одному элементу на размер клетки, в порядке `--cell-sizes`; в печатаемой строке те же поля и дополнительно `num_cells`.

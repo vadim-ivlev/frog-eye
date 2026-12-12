@@ -9,8 +9,8 @@ class OCRResult(NamedTuple):
     """Результат одного запуска метода (для одного размера клетки).
 
     Attributes:
-        method: название метода: "KNN", "SVM", "Keras MLP", "Keras CNN"
-            или "PyTorch CNN".
+        method: название метода: "KNN", "SVM", "Keras MLP", "Keras CNN",
+            "PyTorch CNN" или "PyTorch CNN2".
         cell_size: размер клетки перестановки: 1, 2, 4, 7, 14 или 28
             (28 — одна клетка на всё изображение, то есть без перестановки).
         accuracy: доля верных ответов на тестовой выборке, число от 0 до 1.
