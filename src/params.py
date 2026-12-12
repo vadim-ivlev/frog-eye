@@ -14,6 +14,7 @@ class Params(NamedTuple):
     n_test: int | None  # Сколько тестовых изображений взять (None — все 10000)
     cell_sizes: list[int]  # Размеры клеток для перестановки изображения
     seed: int  # Seed перестановки и обучения
+    show_incorrect: bool  # Показывать ли картинки неверно распознанных изображений
 
 
 def _count(value: str) -> int | None:
@@ -36,6 +37,7 @@ def read_command_line_params(
     n_test: int | None = 1000,
     cell_sizes: Sequence[int] = (28, 14, 7, 4, 2, 1),
     seed: int = 0,
+    show_incorrect: bool = False,
 ) -> Params:
     """Читает параметры эксперимента из командной строки.
 
@@ -48,6 +50,8 @@ def read_command_line_params(
         n_test: по умолчанию, сколько тестовых изображений взять (None — все).
         cell_sizes: по умолчанию, размеры клеток перестановки.
         seed: по умолчанию, seed перестановки и обучения.
+        show_incorrect: по умолчанию, показывать ли картинки неверно распознанных
+            изображений (в командной строке: `--show-incorrect` / `--no-show-incorrect`).
 
     Returns:
         Params с итоговыми значениями.
@@ -75,5 +79,9 @@ def read_command_line_params(
         help="размеры клеток через пробел (по умолчанию: %(default)s)",
     )
     parser.add_argument("--seed", type=int, default=seed, help="seed (по умолчанию: %(default)s)")
+    parser.add_argument(
+        "--show-incorrect", action=argparse.BooleanOptionalAction, default=show_incorrect,
+        help="показывать картинки неверно распознанных изображений (по умолчанию: %(default)s)",
+    )
     args = parser.parse_args(argv)
-    return Params(args.n_train, args.n_test, args.cell_sizes, args.seed)
+    return Params(args.n_train, args.n_test, args.cell_sizes, args.seed, args.show_incorrect)

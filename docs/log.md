@@ -4,6 +4,7 @@
 
 ## 2026-12-12
 
+- `src/report.py`: `print_result` печатает строку результатов (`method: ..., cell_size: ..., accuracy: ..., train_time: ..., predict_time: ...`), используется во всех `ocr_*.py`. Spec `docs/spec/04-report.md`, тест `tests/test_report.py`. В `read_command_line_params` добавлен `show_incorrect` (`--show-incorrect`): страницы с ошибками теперь строятся только по флагу.
 - `src/params.py`: `read_command_line_params` (argparse, результат — `NamedTuple` `Params`) читает `--n-train`, `--n-test`, `--cell-sizes`, `--seed`; подключена в `main` скриптов `ocr_*.py`, константы `main` и параметры функций вместо глобальных переменных. Spec `docs/spec/03-params.md`, тесты `tests/test_params.py`.
 
 ## 2026-12-11

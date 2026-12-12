@@ -29,6 +29,7 @@ from sklearn.svm import SVC  # noqa: E402
 from mnist_data import prepare_data  # noqa: E402
 from params import read_command_line_params  # noqa: E402
 from plotting import save_and_show_incorrect_predictions_html  # noqa: E402
+from report import print_result  # noqa: E402
 
 
 def train_svm(
@@ -85,7 +86,7 @@ def evaluate_svm(
 
 
 def main() -> None:
-    n_train, n_test, cell_sizes, seed = read_command_line_params(cell_sizes=[28, 14])
+    n_train, n_test, cell_sizes, seed, show_incorrect = read_command_line_params(cell_sizes=[28, 14])
     C = 5.0          # Штраф за ошибки классификации
     GAMMA = "scale"  # Ширина ядра RBF (scale = 1 / (n_features * X.var()))
     # Каталог для HTML-страниц с ошибками (в .gitignore, создаётся при запуске)
@@ -98,13 +99,10 @@ def main() -> None:
         )
         svm, train_time = train_svm(x_train, y_train, c=C, gamma=GAMMA)
         accuracy, predict_time, predictions = evaluate_svm(svm, x_test, y_test)
-        print(
-            f"cell_size: {cell_size:2d}, accuracy: {accuracy:.4f}, "
-            f"train_time: {train_time:.4f}, predict_time: {predict_time:.4f}"
-        )
+        print_result("SVM", cell_size, accuracy, train_time, predict_time)
 
         # Показываем первые неверно классифицированные изображения для некоторых клеточных перестановок
-        if cell_size in [28]:
+        if show_incorrect:
             save_and_show_incorrect_predictions_html(
                 x_test, predictions, y_test,
                 n_first=10, cell_size=cell_size, seed=seed,

@@ -31,6 +31,7 @@ from mnist_data import prepare_data  # noqa: E402
 from params import read_command_line_params  # noqa: E402
 from plotting import show_incorrect_predictions  # noqa: E402
 from plotting import save_and_show_incorrect_predictions_html  # noqa: E402
+from report import print_result  # noqa: E402
 
 
 def train_knn(
@@ -105,7 +106,7 @@ def evaluate_knn(
 
 
 def main() -> None:
-    n_train, n_test, cell_sizes, seed = read_command_line_params(cell_sizes=[28, 14])
+    n_train, n_test, cell_sizes, seed, show_incorrect = read_command_line_params(cell_sizes=[28, 14])
     K = 3            # Число соседей для голосования KNN
     # Каталог для HTML-страниц с ошибками (в .gitignore, создаётся при запуске)
     OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
@@ -119,10 +120,10 @@ def main() -> None:
         
         # Оцениваем обученный классификатор на тестовой выборке
         accuracy, predict_time, predictions = evaluate_knn(knn, x_test, y_test)        
-        print(f"cell_size: {cell_size:2d}, accuracy: {accuracy:.4f}, train_time: {train_time:.4f}, predict_time: {predict_time:.4f}")
+        print_result("KNN", cell_size, accuracy, train_time, predict_time)
     
         # Показываем первые неверно классифицированные изображения для некоторых клеточных перестановок
-        if cell_size in [28, 14]:
+        if show_incorrect:
             # show_incorrect_predictions(x_test, predictions, y_test, n_first=10, cell_size=cell_size, seed=seed)
             save_and_show_incorrect_predictions_html(
                 x_test, predictions, y_test,
