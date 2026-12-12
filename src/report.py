@@ -9,7 +9,8 @@ class OCRResult(NamedTuple):
     """Результат одного запуска метода (для одного размера клетки).
 
     Attributes:
-        method: название метода: "KNN", "SVM", "Keras MLP" или "Keras CNN".
+        method: название метода: "KNN", "SVM", "Keras MLP", "Keras CNN"
+            или "PyTorch CNN".
         cell_size: размер клетки перестановки: 1, 2, 4, 7, 14 или 28
             (28 — одна клетка на всё изображение, то есть без перестановки).
         accuracy: доля верных ответов на тестовой выборке, число от 0 до 1.
@@ -27,9 +28,9 @@ class OCRResult(NamedTuple):
 def print_result(result: OCRResult) -> None:
     """Печатает строку с результатами одного запуска метода.
     
-    Название метода выравнивается по левому краю в поле шириной 20 символов.
+    Название метода выравнивается по левому краю в поле шириной 15 символов.
 
-    Формат: `method: Keras CNN           , cell_size:  7, accuracy: 0.9500, train_time: 1.4250, predict_time: 0.6045`.
+    Формат: `method: Keras CNN      , cell_size:  7, num_cells:  16, accuracy: 0.950, train_time: 1.425, predict_time: 0.605`.
 
     Args:
         result: результат запуска метода (название, размер клетки, accuracy и времена).

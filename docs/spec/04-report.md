@@ -17,8 +17,10 @@ class OCRResult(NamedTuple):
 def print_result(result: OCRResult) -> None: ...
 ```
 
-- Печатает одну строку: `method: Keras CNN           , cell_size:  7, accuracy: 0.9500, train_time: 1.4250, predict_time: 0.6045`.
-- `method` выравнивается по левому краю в поле шириной 20 символов.
-- `cell_size` выравнивается до двух символов, `accuracy` и времена — четыре знака после запятой.
-- Названия методов: `KNN`, `SVM`, `Keras MLP`, `Keras CNN`. Вызывается в `main` скриптов `experiments/ocr_*.py`.
-- `main` каждого скрипта возвращает `list[OCRResult]` — по одному элементу на размер клетки, в порядке `--cell-sizes`; поля те же, что в печатаемой строке.
+- Печатает одну строку: `method: Keras CNN      , cell_size:  7, num_cells:  16, accuracy: 0.950, train_time: 1.425, predict_time: 0.605`.
+- `method` выравнивается по левому краю в поле шириной 15 символов.
+- `cell_size` выравнивается до двух символов.
+- `num_cells` — число клеток `(28 // cell_size) ** 2`, выравнивается до трёх символов. Вычисляется при печати, в `OCRResult` не хранится.
+- `accuracy` и времена — три знака после запятой.
+- Названия методов: `KNN`, `SVM`, `Keras MLP`, `Keras CNN`, `PyTorch CNN`. Вызывается в `main` скриптов `experiments/ocr_*.py`.
+- `main` каждого скрипта возвращает `list[OCRResult]` — по одному элементу на размер клетки, в порядке `--cell-sizes`; в печатаемой строке те же поля и дополнительно `num_cells`.

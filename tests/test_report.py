@@ -4,8 +4,8 @@ from report import OCRResult, print_result
 def test_print_result(capsys):
     print_result(OCRResult("Keras CNN", 7, 0.95, 1.425, 0.6045))
     assert capsys.readouterr().out == (
-        "method: Keras CNN           , cell_size:  7, accuracy: 0.9500, "
-        "train_time: 1.4250, predict_time: 0.6045\n"
+        "method: Keras CNN      , cell_size:  7, num_cells:  16, accuracy: 0.950, "
+        "train_time: 1.425, predict_time: 0.605\n"
     )
 
 

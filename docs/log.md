@@ -2,6 +2,10 @@
 
 Новые записи добавляйте сверху.
 
+## 2026-12-13
+
+- Задача 006 выполнена: `experiments/ocr_pytorch_cnn.py` — CNN на PyTorch (ADR 0005), 6000/1000 изображений, seed 0: accuracy 0.946 при cell_size 28, 0.906 при 14 и 0.853 при 1. Как и у Keras CNN, перестановка клеток снижает точность.
+
 ## 2026-12-12
 
 - `src/report.py`: `print_result` печатает строку результатов (`method: ..., cell_size: ..., accuracy: ..., train_time: ..., predict_time: ...`), используется во всех `ocr_*.py`. Spec `docs/spec/04-report.md`, тест `tests/test_report.py`. В `read_command_line_params` добавлен `show_incorrect` (`--show-incorrect`): страницы с ошибками теперь строятся только по флагу.
