@@ -4,6 +4,7 @@
 
 ## 2026-12-13
 
+- Задача 007 выполнена: `experiments/ocr_pytorch_mlp.py` — MLP на PyTorch (аналог Keras MLP, ADR 0005), 6000/1000 изображений, seed 0: accuracy 0.898–0.908 при всех cell_size (Keras MLP: 0.903–0.913). Как и у KNN/SVM, перестановка клеток на MLP почти не влияет.
 - `experiments/ocr_pytorch_cnn2.py`: вариант CNN на PyTorch (padding=1, скрытый слой 128 без Dropout, batch 64). Seed 0, accuracy при cell_size 28 / 1: на 6000/1000 — 0.974 / 0.899 (CNN: 0.946 / 0.853), на 60000/10000 — 0.991 / 0.965 (CNN: 0.989 / 0.956).
 - Задача 006 выполнена: `experiments/ocr_pytorch_cnn.py` — CNN на PyTorch (ADR 0005), 6000/1000 изображений, seed 0: accuracy 0.946 при cell_size 28, 0.906 при 14 и 0.853 при 1. Как и у Keras CNN, перестановка клеток снижает точность.
 
