@@ -4,6 +4,8 @@
 
 ## 2026-12-13
 
+- `experiments/ocr_keras_cnn.py`: те же правки, что в `ocr_keras_mlp.py` (без метрики `accuracy`, `predict` с `batch_size=1000`). Accuracy не изменилась. На 6000/1000: train_time 3.0–5.0 → 2.3–4.8 с, predict_time 0.06–0.11 → 0.03–0.06 с.
+- `experiments/ocr_keras_mlp.py`: убрана метрика `accuracy` из `compile`, `predict` вызывается с `batch_size=1000` (как в PyTorch-скриптах), чтобы времена Keras и PyTorch можно было сравнивать. Accuracy не изменилась. На 60000/10000 при cell_size 28: train_time 5.25 → 4.80 с, predict_time 0.280 → 0.022 с (PyTorch MLP: 1.35 / 0.010 с). Основная часть разницы в обучении — накладные расходы `fit`.
 - Задача 007 выполнена: `experiments/ocr_pytorch_mlp.py` — MLP на PyTorch (аналог Keras MLP, ADR 0005), 6000/1000 изображений, seed 0: accuracy 0.898–0.908 при всех cell_size (Keras MLP: 0.903–0.913). Как и у KNN/SVM, перестановка клеток на MLP почти не влияет.
 - `experiments/ocr_pytorch_cnn2.py`: вариант CNN на PyTorch (padding=1, скрытый слой 128 без Dropout, batch 64). Seed 0, accuracy при cell_size 28 / 1: на 6000/1000 — 0.974 / 0.899 (CNN: 0.946 / 0.853), на 60000/10000 — 0.991 / 0.965 (CNN: 0.989 / 0.956).
 - Задача 006 выполнена: `experiments/ocr_pytorch_cnn.py` — CNN на PyTorch (ADR 0005), 6000/1000 изображений, seed 0: accuracy 0.946 при cell_size 28, 0.906 при 14 и 0.853 при 1. Как и у Keras CNN, перестановка клеток снижает точность.

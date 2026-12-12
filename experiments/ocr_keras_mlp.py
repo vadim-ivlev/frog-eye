@@ -69,7 +69,7 @@ def train_keras_mlp(
     model.compile(
         optimizer="adam",
         loss="sparse_categorical_crossentropy",
-        metrics=["accuracy"],
+        # Без metrics: accuracy на каждом шаге обучения не нужна и замедляет fit
     )
     start = time.time()
     model.fit(preprocess(x_train), y_train, epochs=epochs, batch_size=batch_size, verbose=0)
@@ -93,8 +93,9 @@ def evaluate_keras_mlp(
     x_test = preprocess(x_test)
 
     start = time.time()
-    # Вероятности классов -> класс с максимальной вероятностью
-    predictions = np.argmax(model.predict(x_test, verbose=0), axis=1)
+    # Вероятности классов -> класс с максимальной вероятностью.
+    # Порциями по 1000, как в PyTorch-скриптах (по умолчанию Keras берёт 32)
+    predictions = np.argmax(model.predict(x_test, batch_size=1000, verbose=0), axis=1)
     accuracy = (predictions == y_test).mean()
     predict_time = time.time() - start
 
