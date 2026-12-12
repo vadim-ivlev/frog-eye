@@ -31,7 +31,7 @@ from mnist_data import prepare_data  # noqa: E402
 from params import read_command_line_params  # noqa: E402
 from plotting import show_incorrect_predictions  # noqa: E402
 from plotting import save_and_show_incorrect_predictions_html  # noqa: E402
-from report import print_result  # noqa: E402
+from report import OCRResult, print_result  # noqa: E402
 
 
 def train_knn(
@@ -105,8 +105,9 @@ def evaluate_knn(
 
 
 
-def main() -> None:
-    n_train, n_test, cell_sizes, seed, show_incorrect = read_command_line_params(cell_sizes=[28, 14])
+def main() -> list[OCRResult]:
+    n_train, n_test, cell_sizes, seed, show_incorrect = read_command_line_params()
+    results: list[OCRResult] = []
     K = 3            # Число соседей для голосования KNN
     # Каталог для HTML-страниц с ошибками (в .gitignore, создаётся при запуске)
     OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
@@ -120,7 +121,9 @@ def main() -> None:
         
         # Оцениваем обученный классификатор на тестовой выборке
         accuracy, predict_time, predictions = evaluate_knn(knn, x_test, y_test)        
-        print_result("KNN", cell_size, accuracy, train_time, predict_time)
+        result = OCRResult("KNN", cell_size, float(accuracy), train_time, predict_time)
+        results.append(result)
+        print_result(result)
     
         # Показываем первые неверно классифицированные изображения для некоторых клеточных перестановок
         if show_incorrect:
@@ -131,7 +134,8 @@ def main() -> None:
                 output_dir=OUTPUT_DIR, filename=f"knn_errors_cell{cell_size}.html",
                 title_text=f"KNN Неверные предсказания <br>N_TRAIN={n_train}, N_TEST={n_test}, accuracy={accuracy:.4f}, train_time={train_time:.4f}"
             )
-            
+
+    return results
 
 
 if __name__ == "__main__":

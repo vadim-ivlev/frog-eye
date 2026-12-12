@@ -28,7 +28,7 @@ from keras_setup import import_keras  # noqa: E402
 from mnist_data import prepare_data  # noqa: E402
 from params import read_command_line_params  # noqa: E402
 from plotting import save_and_show_incorrect_predictions_html  # noqa: E402
-from report import print_result  # noqa: E402
+from report import OCRResult, print_result  # noqa: E402
 
 keras = import_keras()
 
@@ -105,8 +105,9 @@ def evaluate_keras_cnn(
     return accuracy, predict_time, predictions
 
 
-def main() -> None:
+def main() -> list[OCRResult]:
     n_train, n_test, cell_sizes, seed, show_incorrect = read_command_line_params()
+    results: list[OCRResult] = []
     EPOCHS = 5       # Число проходов по обучающей выборке
     BATCH_SIZE = 128  # Размер мини-батча
     # Каталог для HTML-страниц с ошибками (в .gitignore, создаётся при запуске)
@@ -121,7 +122,9 @@ def main() -> None:
             x_train, y_train, epochs=EPOCHS, batch_size=BATCH_SIZE, seed=seed
         )
         accuracy, predict_time, predictions = evaluate_keras_cnn(model, x_test, y_test)
-        print_result("Keras CNN", cell_size, accuracy, train_time, predict_time)
+        result = OCRResult("Keras CNN", cell_size, float(accuracy), train_time, predict_time)
+        results.append(result)
+        print_result(result)
 
         if show_incorrect:
             save_and_show_incorrect_predictions_html(
@@ -130,6 +133,8 @@ def main() -> None:
                 output_dir=OUTPUT_DIR, filename=f"keras_errors_cell{cell_size}.html",
                 title_text=f"Keras CNN Неверные предсказания <br>N_TRAIN={n_train}, N_TEST={n_test}, accuracy={accuracy:.4f}, train_time={train_time:.4f}"
             )
+
+    return results
 
 
 if __name__ == "__main__":

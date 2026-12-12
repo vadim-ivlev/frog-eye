@@ -29,7 +29,7 @@ from sklearn.svm import SVC  # noqa: E402
 from mnist_data import prepare_data  # noqa: E402
 from params import read_command_line_params  # noqa: E402
 from plotting import save_and_show_incorrect_predictions_html  # noqa: E402
-from report import print_result  # noqa: E402
+from report import OCRResult, print_result  # noqa: E402
 
 
 def train_svm(
@@ -85,8 +85,9 @@ def evaluate_svm(
     return accuracy, predict_time, predictions
 
 
-def main() -> None:
-    n_train, n_test, cell_sizes, seed, show_incorrect = read_command_line_params(cell_sizes=[28, 14])
+def main() -> list[OCRResult]:
+    n_train, n_test, cell_sizes, seed, show_incorrect = read_command_line_params()
+    results: list[OCRResult] = []
     C = 5.0          # Штраф за ошибки классификации
     GAMMA = "scale"  # Ширина ядра RBF (scale = 1 / (n_features * X.var()))
     # Каталог для HTML-страниц с ошибками (в .gitignore, создаётся при запуске)
@@ -99,7 +100,9 @@ def main() -> None:
         )
         svm, train_time = train_svm(x_train, y_train, c=C, gamma=GAMMA)
         accuracy, predict_time, predictions = evaluate_svm(svm, x_test, y_test)
-        print_result("SVM", cell_size, accuracy, train_time, predict_time)
+        result = OCRResult("SVM", cell_size, float(accuracy), train_time, predict_time)
+        results.append(result)
+        print_result(result)
 
         # Показываем первые неверно классифицированные изображения для некоторых клеточных перестановок
         if show_incorrect:
@@ -109,6 +112,8 @@ def main() -> None:
                 output_dir=OUTPUT_DIR, filename=f"svm_errors_cell{cell_size}.html",
                 title_text=f"SVM Неверные предсказания <br>N_TRAIN={n_train}, N_TEST={n_test}, accuracy={accuracy:.4f}, train_time={train_time:.4f}"
             )
+
+    return results
 
 
 if __name__ == "__main__":
