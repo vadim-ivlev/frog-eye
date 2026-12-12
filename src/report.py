@@ -35,7 +35,7 @@ def print_result(result: OCRResult) -> None:
         result: результат запуска метода (название, размер клетки, accuracy и времена).
     """
     print(
-        f"method: {result.method:<20}, cell_size: {result.cell_size:2d}, "
+        f"method: {result.method:<15}, cell_size: {result.cell_size:2d}, num_cells: {(28 // result.cell_size)**2:3d}, "
         f"accuracy: {result.accuracy:.3f}, train_time: {result.train_time:.3f}, "
         f"predict_time: {result.predict_time:.3f}"
     )
