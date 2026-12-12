@@ -18,6 +18,7 @@ accuracy на тестовой. Пиксели нормализуются в [0,
 import os
 import sys
 import time
+from collections.abc import Sequence
 
 # Добавляем каталог src в путь поиска модулей
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
@@ -106,8 +107,26 @@ def evaluate_keras_cnn(
     return accuracy, predict_time, predictions
 
 
-def main() -> list[OCRResult]:
-    n_train, n_test, cell_sizes, seed, show_incorrect = read_command_line_params()
+def main(
+    n_train: int | None = 6000,
+    n_test: int | None = 1000,
+    cell_sizes: Sequence[int] = (28, 14, 7, 4, 2, 1),
+) -> list[OCRResult]:
+    """Обучает и оценивает Keras CNN для каждого размера клетки.
+
+    Args:
+        n_train: сколько обучающих изображений взять (None — все).
+        n_test: сколько тестовых изображений взять (None — все).
+        cell_sizes: размеры клеток перестановки.
+
+    Аргументы задают значения по умолчанию: командная строка их переопределяет.
+
+    Returns:
+        Результаты по одному на размер клетки.
+    """
+    n_train, n_test, cell_sizes, seed, show_incorrect = read_command_line_params(
+        n_train=n_train, n_test=n_test, cell_sizes=cell_sizes
+    )
     results: list[OCRResult] = []
     EPOCHS = 5       # Число проходов по обучающей выборке
     BATCH_SIZE = 128  # Размер мини-батча
