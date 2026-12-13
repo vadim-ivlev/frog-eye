@@ -1,6 +1,9 @@
+[русский](README.md)
 # Frog Eye
 
-We test how different machine learning algorithms recognize handwritten digits
+<img src="docs/frog_eye.jpeg" alt="Frog Eye" width="150">
+
+test how different machine learning algorithms recognize handwritten digits
 when the image is cut into square cells and the cells are shuffled in random order.
 
 ## Motivation
