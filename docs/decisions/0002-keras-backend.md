@@ -24,5 +24,5 @@ Keras 3 выбирает бэкенд при импорте по перемен�
 ## Последствия
 
 - Новый код получает Keras только через `keras_setup.import_keras()`.
-- `experiments/digits.py` переведён на новый модуль. `experiments/digits0.py`, `experiments/MPS.py` и `experiments/digits.ipynb` пока содержат старую строку и могут быть переведены позже.
+- `experiments/digits.py` переведён на новый модуль. `experiments/digits0.py` и `experiments/digits.ipynb` позже удалены. `experiments/MPS.py` задаёт `KERAS_BACKEND` вручную, но Keras не импортирует, поэтому правило его не касается.
 - Если проект перейдёт на другой бэкенд, менять нужно только `BACKEND` в `src/keras_setup.py`.

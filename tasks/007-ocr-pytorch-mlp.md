@@ -11,6 +11,12 @@
 Код сделать по аналогии с `experiments/ocr_keras_mlp.py`, но с использованием PyTorch.
 Работающий код сохранить в файле ocr_pytorch_mlp.py.
 
+## Зависимости
+
+- Spec: `docs/spec/01-data.md`, `docs/spec/03-params.md`, `docs/spec/04-report.md`
+- ADR: 0005
+- Предыдущие задачи: 002a, 005a, 006
+
 
 ## Заметки по выполнению
 
