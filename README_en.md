@@ -48,10 +48,9 @@ other shuffled images.
 
 ## Goals
 
-1. Write a function that shuffles the cells of an image for a given cell size.
-2. Compare machine learning algorithms, including neural networks, on the task of recognizing
+1. Compare machine learning algorithms, including neural networks, on the task of recognizing
    handwritten digits from the MNIST dataset.
-3. Apply the permutation to MNIST images and evaluate how it affects the accuracy of different
+2. Apply the permutation to MNIST images and evaluate how it affects the accuracy of different
    algorithms.
 
 ## Algorithms used
