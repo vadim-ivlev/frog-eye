@@ -6,6 +6,7 @@
 test how different machine learning algorithms recognize handwritten digits
 when the image is cut into square cells and the cells are shuffled in random order.
 
+
 ## Motivation
 
 - **Roger Sperry, 1940s.** The neurobiologist cut the optic nerve of frogs and newts,
